@@ -38,7 +38,7 @@ td{padding:10px 8px;border-bottom:1px solid var(--bd)}tr:hover td{background:var
 .modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal .card{max-width:400px;width:100%;max-height:90vh;overflow:auto}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));inset-inline-start:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:60}
-.login{max-width:420px;margin:5vh auto;text-align:center;padding:30px;box-shadow:0 20px 60px #0f766e33}
+.login{max-width:380px;margin:10vh auto;text-align:center;padding:30px;box-shadow:0 20px 60px #0f766e33}
 .login .btn{display:block;width:100%;margin-top:8px}
 .warnbox{border:2px solid var(--bd2);background:var(--bdb);color:var(--bd2);padding:12px;border-radius:12px;margin:10px 0;font-weight:600}
 @media(max-width:760px){.app{flex-direction:column}aside{width:100%;flex-direction:row;overflow-x:auto;border:0;border-bottom:1px solid var(--bd)}.logo{display:none}.nav{width:auto;white-space:nowrap}}
@@ -80,11 +80,8 @@ function status(p){var v=valid(p);if(p.bt.some(function(x){return days(x[1])<0&&
 function toast(m){var e=document.getElementById('tt');if(e)e.remove();var d=document.createElement('div');d.id='tt';d.className='toast';d.textContent=m;document.body.appendChild(d);clearTimeout(toastT);toastT=setTimeout(function(){d.remove()},2800)}
 function setLang(){L=L==='en'?'ar':'en';document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';render()}
 function go(v){if(NAV[role].indexOf(v)<0){toast(t('only'));return}view=v;rcpt=null;render()}
-var ACC=[{e:'owner@nilecare.eg',p:'Owner@123',r:'owner',n:'Dr. Mona Hassan'},{e:'pharmacist@nilecare.eg',p:'Pharma@123',r:'pharmacist',n:'Dr. Karim Nabil'},{e:'cashier@nilecare.eg',p:'Cash@123',r:'cashier',n:'Salma Adel'},{e:'clerk@nilecare.eg',p:'Stock@123',r:'clerk',n:'Mahmoud Fathy'}],user=null;
-function fill(i){document.getElementById('le').value=ACC[i].e;document.getElementById('lp').value=ACC[i].p}
-function kd(e){if(e.key==='Enter')doLogin()}
-function doLogin(){var e=document.getElementById('le').value.trim().toLowerCase(),p=document.getElementById('lp').value;var a=ACC.filter(function(x){return x.e===e&&x.p===p})[0];if(!a){toast(t('bad'));return}user=a;role=a.r;view=NAV[role][0];render()}
-function logout(){role=null;user=null;cart=[];render()}
+function login(r){role=r;view=NAV[r][0];render()}
+function logout(){role=null;cart=[];render()}
 
 var W=[1850,2100,1720,2560,2980,2210,2340],DL={en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],ar:['إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت','أحد']};
 function wk(){var m=Math.max(Math.max.apply(null,W),todaySales);return W.map(function(v,i){var x=i===6?todaySales:v;return '<div style="flex:1;text-align:center"><div style="font-size:11px;color:var(--mut)">'+x+'</div><div style="height:'+Math.round(x/m*110)+'px;background:linear-gradient(180deg,#14b8a6,#0f766e);border-radius:8px 8px 0 0;margin:2px 4px 0"></div><div style="font-size:11px;color:var(--mut);margin-top:4px">'+DL[L][i]+'</div></div>'}).join('')}
@@ -147,8 +144,8 @@ var V={dash:vDash,pos:vPos,inv:vInv,rx:vRx,cus:vCus,sup:vSup,rep:vRep};
 function modal(){if(!rcpt)return '';return '<div class="modal"><div class="card"><h3>'+t('rcpt')+' '+rcpt.no+'</h3>'+rcpt.lines.map(function(l){return '<div class="row" style="justify-content:space-between"><span>'+esc(l.n)+' ×'+l.q+'</span><span>'+money(l.p*l.q)+'</span></div>'}).join('')+'<hr style="border:0;border-top:1px dashed var(--bd)"><div class="row" style="justify-content:space-between"><b>'+t('total')+'</b><b>'+money(rcpt.tt)+'</b></div><button class="btn" style="margin-top:14px;width:100%" onclick="rcpt=null;render()">'+t('close')+'</button></div></div>'}
 function render(){
  var h;
- if(!role){h='<div class="card login"><div class="logo" style="font-size:20px">💊 '+t('app')+'</div><p style="color:var(--mut)">'+t('signin')+'</p><label>'+t('email')+'</label><input id="le" dir="ltr" autocomplete="off"><label>'+t('pass')+'</label><input id="lp" type="password" dir="ltr" onkeydown="kd(event)"><button class="btn" style="margin-top:12px" onclick="doLogin()">'+t('signin')+'</button><button class="btn s" onclick="setLang()">'+t('lang')+'</button></div>'}
- else{h='<div class="app"><aside><div class="logo">💊 '+t('app')+'</div>'+NAV[role].map(function(v){return '<button class="nav'+(v===view?' on':'')+'" onclick="go(\''+v+'\')"><span>'+ICO[v]+'</span>'+t(v)+'</button>'}).join('')+'</aside><main><div class="top"><h1>'+t(view)+'</h1><div class="row"><span style="color:var(--mut)">'+esc(user.n)+'</span><span class="bg ok">'+t(role)+'</span><button class="btn s" onclick="setLang()">'+t('lang')+'</button><button class="btn s" onclick="logout()">'+t('out')+'</button></div></div>'+V[view]()+'</main></div>'+modal()}
+ if(!role){h='<div class="card login"><div class="logo" style="font-size:20px">💊 '+t('app')+'</div><p style="color:var(--mut)">'+t('login')+'</p>'+['owner','pharmacist','cashier','clerk'].map(function(r){return '<button class="btn s" onclick="login(\''+r+'\')">'+t(r)+'</button>'}).join('')+'<button class="btn" onclick="setLang()">'+t('lang')+'</button></div>'}
+ else{h='<div class="app"><aside><div class="logo">💊 '+t('app')+'</div>'+NAV[role].map(function(v){return '<button class="nav'+(v===view?' on':'')+'" onclick="go(\''+v+'\')"><span>'+ICO[v]+'</span>'+t(v)+'</button>'}).join('')+'</aside><main><div class="top"><h1>'+t(view)+'</h1><div class="row"><span class="bg ok">'+t(role)+'</span><button class="btn s" onclick="setLang()">'+t('lang')+'</button><button class="btn s" onclick="logout()">'+t('out')+'</button></div></div>'+V[view]()+'</main></div>'+modal()}
  document.getElementById('root').innerHTML=h;
  if(view==='rep'&&rep){var s=document.getElementById('rt');if(s)s.value=rep}}
 render();
